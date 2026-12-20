@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 432" fill="none">
+  <defs>
+    <radialGradient id="back" r=".7"><stop stop-color="#4b5040"/><stop offset="1" stop-color="#222425"/></radialGradient>
+    <linearGradient id="level" x2="1" y2="0"><stop stop-color="#9cc667"/><stop offset=".23" stop-color="#daff81"/><stop offset=".7" stop-color="#b4e680"/><stop offset="1" stop-color="#e4ff9a"/></linearGradient>
+    <path id="wave" d="M-5 216q82-260 189 0t180 0 180 0 183 0"/>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.1" fill="#ecffd0" opacity=".16"/>
+    </pattern>
+  </defs>
+  <path fill="url(#back)" d="M0 0h720v432H0z"/>
+  <path fill="url(#dots)" d="M0 0h720v432H0z"/>
+  <g stroke="#c5f873" opacity=".22" stroke-width="1.3">
+    <use href="#wave"/>
+    <use href="#wave" transform="translate(0 432) scale(1 -1)"/>
+    <use href="#wave" transform="translate(0 43.2) scale(1 .8)"/>
+    <use href="#wave" transform="translate(0 388.8) scale(1 -.8)"/>
+  </g>
+  <path stroke="url(#level)" stroke-linecap="round" stroke-width="7" d="
+    M0 197v38 M14 206v20 M28 182v68 M42 163v106 M56 145v142 M70 180v72 M84 127v178 M98 98v236 M112 152v128 M126 180v72 M140 138v156 M154 172v88 M168 192v48 M182 204v24 M196 199v34 M210 184v64 M224 164v104 M238 172v88
+    M482 182v68 M496 165v102 M510 190v52 M524 201v30 M538 194v44 M552 178v76 M566 143v146 M580 159v114 M594 181v70 M608 117v198 M622 135v162 M636 170v92 M650 141v150 M664 168v96 M678 190v52 M692 205v22 M706 182v68 M720 169v94"/>
+  <g fill="#d1f493">
+    <path d="M163 59q0 19-16 19 16 0 16 19 0-19 16-19-16 0-16-19M560 318q0 16-14 16 14 0 14 16 0-16 14-16-14 0-14-16"/>
+    <circle cx="626" cy="64" r="4"/><circle cx="50" cy="355" r="4"/>
+  </g>
+</svg>

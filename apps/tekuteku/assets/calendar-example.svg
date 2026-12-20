@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 544 1178" width="544" height="1178" font-family="Hiragino Sans, Yu Gothic, sans-serif" font-size="21" font-weight="600" fill="#3a2e2a">
+  <title>おでかけカレンダーの画面例</title>
+  <desc>架空の地域や催しを使った例です。10月18日に親子でシャボン玉あそびが開かれます。</desc>
+  <rect width="544" height="1178" fill="#fff8ee"/>
+  <text x="21" y="50" font-size="24">おでかけカレンダー</text>
+  <text x="516" y="49" text-anchor="end" font-size="18" fill="#6b5b54">画面例</text>
+  <path stroke="#d7cfc8" stroke-width="2" d="M0 80H544"/>
+  <g fill="#ffe3dc" stroke="#c2492f" stroke-width="2">
+    <rect x="20" y="92" width="214" height="56" rx="28"/>
+    <rect x="243" y="92" width="120" height="56" rx="28"/>
+    <rect x="372" y="92" width="152" height="56" rx="28" fill="#fff" stroke="#eadfd2"/>
+    <rect x="20" y="158" width="504" height="54" rx="27" fill="#fff"/>
+    <path d="M47 158H272V212H47a27 27 0 0 1 0-54" fill="#c2492f"/>
+  </g>
+  <g font-size="18">
+    <text x="37" y="127">てくてく市・そら区</text>
+    <text x="255" y="127">年齢 2歳</text>
+    <text x="383" y="127">時間帯 すべて</text>
+    <path d="M204 114h16l-8 13zM334 114h16l-8 13zM496 114h16l-8 13z"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="146" y="193" fill="#fff" font-size="23">カレンダー</text>
+    <text x="398" y="193" fill="#c2492f" font-size="23">リスト</text>
+    <text x="272" y="280" font-size="25">2026年10月</text>
+    <path d="M63 264l-6 8 6 8M481 264l6 8-6 8" stroke="#3a2e2a" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <g font-size="18">
+      <text x="56" y="323" fill="#b23a2e">日</text>
+      <text x="128" y="323">月</text><text x="200" y="323">火</text>
+      <text x="272" y="323">水</text><text x="344" y="323">木</text>
+      <text x="416" y="323">金</text><text x="488" y="323" fill="#2a64a3">土</text>
+    </g>
+    <rect x="20" y="340" width="504" height="340" rx="16" fill="#fff"/>
+    <g opacity=".34">
+      <text x="344" y="379">1</text><text x="416" y="379">2</text><text x="488" y="379" fill="#2a64a3">3</text>
+      <text x="56" y="443" fill="#b23a2e">4</text><text x="128" y="443">5</text><text x="200" y="443">6</text>
+      <text x="272" y="443">7</text><text x="344" y="443">8</text><text x="416" y="443">9</text><text x="488" y="443" fill="#2a64a3">10</text>
+      <text x="56" y="507" fill="#b23a2e">11</text><text x="128" y="507">12</text><text x="200" y="507">13</text>
+      <text x="272" y="507">14</text><text x="344" y="507">15</text><text x="416" y="507">16</text>
+    </g>
+    <circle cx="488" cy="500" r="21" fill="none" stroke="#ff7f6b" stroke-width="2.5"/>
+    <text x="488" y="507" fill="#2a64a3">17</text>
+    <circle cx="56" cy="564" r="22" fill="#c2492f"/>
+    <text x="56" y="571" fill="#fff">18</text><text x="128" y="571">19</text><text x="200" y="571">20</text>
+    <text x="272" y="571">21</text><text x="344" y="571">22</text><text x="416" y="571">23</text><text x="488" y="571" fill="#2a64a3">24</text>
+    <text x="56" y="635" fill="#b23a2e">25</text><text x="128" y="635">26</text><text x="200" y="635">27</text>
+    <text x="272" y="635">28</text><text x="344" y="635">29</text><text x="416" y="635">30</text><text x="488" y="635" fill="#2a64a3">31</text>
+  </g>
+  <g stroke-width="6" stroke-linecap="round" stroke-dasharray="0 9" stroke="#ff7f6b">
+    <path d="M119 596h19m53 0h19m53 0h19m53 0h19m53 0h19m53 0h19M119 660h19m53 0h19m53 0h19m53 0h19m53 0h19m53 0h10"/>
+    <path stroke="#4f8a3c" d="M47 596h19M47 660h19M497 660h1"/>
+  </g>
+  <text x="21" y="717">10月18日（日）　3件</text>
+  <g fill="#fff" stroke="#eadfd2" stroke-width="2">
+    <rect x="20" y="732" width="504" height="295" rx="16"/>
+    <rect x="20" y="1043" width="504" height="88" rx="16"/>
+  </g>
+  <rect x="41" y="751" width="147" height="32" rx="16" fill="#eef5ea"/>
+  <text x="54" y="773" fill="#3d7a2e" font-size="16">● 地域のイベント</text>
+  <text x="41" y="811" font-size="25">親子でシャボン玉あそび</text>
+  <g font-weight="400" fill="#6b5b54">
+    <text x="41" y="847">📅 10/18(日) 10:00〜11:30（土日祝）</text>
+    <text x="41" y="879">📍 ひだまり公園・そら区</text>
+    <text x="41" y="911">👶 0歳〜3歳　　無料</text>
+  </g>
+  <g font-size="18" text-anchor="middle">
+    <rect x="41" y="927" width="108" height="38" rx="19" fill="#fff" stroke="#b0473b" stroke-width="2"/>
+    <text x="95" y="953" fill="#b0473b">屋内 ×</text>
+    <rect x="159" y="927" width="144" height="38" rx="19" fill="#f2f2f2" stroke="#a6a6a6" stroke-width="2"/>
+    <text x="231" y="953" fill="#6e6e6e">授乳室 不明</text>
+    <rect x="313" y="927" width="162" height="38" rx="19" fill="#fff" stroke="#2e7d5b" stroke-width="2"/>
+    <text x="394" y="953" fill="#2e7d5b">ベビーカー ○</text>
+    <rect x="41" y="976" width="122" height="38" rx="19" fill="#fff" stroke="#b0473b" stroke-width="2"/>
+    <text x="102" y="1002" fill="#b0473b">駐車場 ×</text>
+  </g>
+  <rect x="41" y="1061" width="147" height="32" rx="16" fill="#eef5ea"/>
+  <rect y="1081" width="544" height="97" fill="#fff8ee"/>
+  <path d="M0 1081H544" stroke="#eadfd2" stroke-width="2"/>
+  <rect x="20" y="1096" width="504" height="66" rx="15" fill="#c2492f"/>
+  <text x="272" y="1138" fill="#fff" font-size="25" text-anchor="middle">行きたいリスト（0）</text>
+</svg>
