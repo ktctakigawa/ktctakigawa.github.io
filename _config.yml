@@ -1,2 +1,2 @@
 # Retain the project site marker while keeping the user site on GitHub Pages default theme.
-include: ["apps-website/.nojekyll"]
+include: [".nojekyll"]

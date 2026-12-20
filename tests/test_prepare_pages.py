@@ -40,8 +40,8 @@ class PreparePagesTest(unittest.TestCase):
         cls.draft = tree(draft)
         old_ads = blob(b"app-ads.txt", b"google.com, pub-1111111111111111, DIRECT, f08c47fec0942fa0\n")
         new_ads = blob(b"app-ads.txt", b"google.com, pub-2222222222222222, DIRECT, f08c47fec0942fa0\n")
-        old_config = blob(b"_config.yml", b'include: ["apps-website/.nojekyll"]\n')
-        new_config = blob(b"_config.yml", b'include: ["apps-website/.nojekyll"]\n# updated\n')
+        old_config = blob(b"_config.yml", b'include: [".nojekyll"]\n')
+        new_config = blob(b"_config.yml", b'include: [".nojekyll"]\n# updated\n')
         cls.live = tree({b"_config.yml": old_config, b"app-ads.txt": old_ads,
                          b"apps-website": folder(b"apps-website", tree(live))})
         cls.source = tree({b"apps": folder(b"apps", cls.draft), b"app-ads.txt": new_ads,
