@@ -14,7 +14,7 @@ body { line-height: 1.85; }
 h1, h2, h3 { line-height: 1.45; letter-spacing: -.025em; text-wrap: balance; }
 .brand { font: 740 1.6875rem/1.1 ui-rounded, "Arial Rounded MT Bold", sans-serif; letter-spacing: -.04em; }
 .page-foot .brand { font-size: 1.3125rem; }
-.number, .choice, .email, .aside-links, .legal { display: flex; align-items: center; }
+.number, .choice, .email, .download, .aside-links, .legal { display: flex; align-items: center; }
 .email { text-decoration: none; max-width: 100%; }
 .hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:3%;padding:60px 12px 70px}
 .eyebrow,.number,.mini{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.12em;color:var(--lime)}
@@ -23,8 +23,9 @@ h1, h2, h3 { line-height: 1.45; letter-spacing: -.025em; text-wrap: balance; }
 .hero h1{font-size:clamp(44px,5.4vw,72px);line-height:1.25;letter-spacing:-.055em;font-weight:800}
 .hero h1 em{color:var(--lime);font-style:normal}
 .lead{font-size:clamp(16px,1.55vw,19px);line-height:1.9;color:#d5d7d4;margin:24px 0 28px;max-width:29em}
-.email{width:fit-content;background:var(--lime);color:var(--ink);padding:14px 24px;border-radius:40px;min-height:50px;gap:20px;font-weight:700}
-.email:hover{background:#dcffa1}
+.download{margin-bottom:8px;text-decoration:none;max-width:100%}
+.email,.download{width:fit-content;background:var(--lime);color:var(--ink);padding:14px 24px;border-radius:40px;min-height:50px;gap:20px;font-weight:700}
+.email:hover,.download:hover{background:#dcffa1}
 .stage{position:relative;isolation:isolate;display:grid;place-items:center;min-width:0}
 .stage:before{content:"";position:absolute;inset:1% 0;z-index:-2;background:radial-gradient(ellipse,#3d4928 0,transparent 69%)}
 .pulse{position:absolute;width:100%;height:auto;z-index:-1;color:var(--lime)}
@@ -74,6 +75,7 @@ details[open] summary:after{content:"−"}
 .eyebrow{margin-bottom:16px;font-size:11px}
 .lead{margin:18px 0 0;font-size:16px;line-height:1.75}
 .intro{display:contents}
+.download{margin-top:20px}
 .switcher{margin:23px 0 0;padding:0;border:0;max-width:none}
 .choice{display:flex;gap:6px}
 .choice button{flex:auto;font-size:13px;padding:8px 6px}
@@ -90,5 +92,5 @@ details[open] summary:after{content:"−"}
   .choice{display:grid;grid-template-columns:1fr 1fr}
   .hero h1{font-size:11.8vw}
   .lead{font-size:15px}
-  .email{padding-inline:16px;gap:10px}
+  .email,.download{padding-inline:16px;gap:10px}
 }

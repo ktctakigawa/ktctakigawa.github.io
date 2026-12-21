@@ -54,11 +54,9 @@ h2 { font-size: clamp(19px,2.05vw,27px); letter-spacing: -.035em; line-height: 1
 .category { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .state {
   margin-left: auto; gap: 6px; flex-shrink: 0; font-size: 12px; line-height: 1.55;
-  padding: 5px 11px; border-radius: 25px; font-weight: 600; color: #515762; background: #f1f2f4;
+  padding: 5px 11px; border-radius: 25px; font-weight: 600; color: #1c7045; background: #e9f5ee;
 }
-.state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #7b818e; }
-.family .state { background: #e9f5ee; color: #1c7045; }
-.family .state::before { background: #309761; }
+.state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #309761; }
 .about { font-size: 16px; line-height: 1.9; color: #4e515c; margin: 20px 0 18px; }
 .more { width: fit-content; gap: 12px; margin-top: auto; font-size: 15px; font-weight: 650; }
 .more span { font: 24px/1 system-ui,sans-serif; }
@@ -94,6 +92,7 @@ nav a { padding: 11px 0; font-size: 13px; font-weight: 500; color: var(--muted);
   .state { font-size: 11px; padding: 4px 9px; }
   nav { padding: 5px 0 9px; column-gap: 15px; }
   nav a { font-size: 12px; }
+  .music nav { display: grid; grid-template-columns: 1fr auto; }
 }
 @media (max-width: 365px) {
   .identity { flex-wrap: wrap; }
