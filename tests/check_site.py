@@ -1,5 +1,7 @@
 """Run with python3 tests/check_site.py. No network or build step needed."""
+from argparse import ArgumentParser
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import sys
@@ -9,14 +11,33 @@ from xml.etree import ElementTree
 SITE = Path(__file__).resolve().parents[1] / "apps"
 MOUNT = "/apps-website/"
 APPS = ("tekuteku", "keytone")
+LANDING = "keytone/index.html"
+GUIDES = {f"keytone/{slug}/index.html" for slug in (
+    "key-change", "vocal-range", "recommended-key", "vocal-separation",
+    "harmony", "loop", "speed", "key-memo", "voice-analysis", "auto-key", "external", "phrase",
+)}
+SITEMAP = "keytone/sitemap.xml"
+STORE = "https://apps.apple.com/jp/app/keytone-route/id6849438029?uo=4"
+
+
+def public_url(name):
+    return "https://ktctakigawa.github.io" + MOUNT + name.removesuffix("index.html")
 
 
 class Page(HTMLParser):
-    def __init__(self, path):
+    def __init__(self, path, keytone):
         super().__init__()
         self.path = path
+        self.keytone = keytone
         self.ids = set()
         self.refs = []
+        self.in_head = False
+        self.capture = None
+        self.titles = []
+        self.graphs = []
+        self.meta = {}
+        self.canonicals = []
+        self.h1_count = 0
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
 
@@ -27,14 +48,87 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "img":
             assert "alt" in attrs, (self.path, "missing alt")
+            if self.keytone:
+                for dimension in ("width", "height"):
+                    assert re.fullmatch(r"[1-9][0-9]*", attrs.get(dimension, "")), (self.path, dimension)
+        if self.keytone:
+            if tag == "head":
+                self.in_head = True
+            if tag == "h1":
+                self.h1_count += 1
+            if self.in_head and tag == "title":
+                self.capture = self.titles
+                self.capture.append("")
+            if tag == "script" and attrs.get("type") == "application/ld+json":
+                self.capture = self.graphs
+                self.capture.append("")
+            if self.in_head and tag == "meta":
+                key = "description" if attrs.get("name") == "description" else attrs.get("property")
+                if key in ("description", "og:title", "og:description", "og:url", "og:image"):
+                    assert key not in self.meta, (self.path, "duplicate metadata", key)
+                    self.meta[key] = attrs.get("content", "").strip()
+            if self.in_head and tag == "link" and attrs.get("rel") == "canonical":
+                # Only this href can be absolute. Check its exact value below.
+                self.canonicals.append(attrs.pop("href", None))
         for attr in ("href", "src", "data-image"):
             if attr in attrs:
                 self.refs.append((tag, attr, attrs[attr]))
 
+    def handle_data(self, data):
+        if self.capture is not None:
+            self.capture[-1] += data
 
-def check(site=SITE):
-    pages = {p.relative_to(site).as_posix(): Page(p) for p in site.rglob("*.html")}
+    def handle_endtag(self, tag):
+        if tag in ("title", "script"):
+            self.capture = None
+        if tag == "head":
+            self.in_head = False
+
+
+def check_keytone(site, pages, files, links):
+    assert GUIDES <= pages.keys(), ("missing guides", GUIDES - pages.keys())
+    assert GUIDES <= links[LANDING], ("missing guide links", GUIDES - links[LANDING])
+    images = {public_url(p) for p in files if p.startswith("keytone/assets/") and p.endswith(".png")}
+    titles, descriptions = set(), set()
+    for name in GUIDES | {LANDING}:
+        page = pages[name]
+        if name in GUIDES:
+            assert LANDING in links[name], (name, "missing Keytone link")
+            assert links[name] & (GUIDES - {name}), (name, "missing related guide")
+        assert ("a", "href", STORE) in page.refs, (name, "missing Keytone download")
+        assert page.h1_count == 1, (name, "expected one h1")
+        assert len(page.titles) == 1, (name, "expected one title")
+        title = page.titles[0].strip()
+        description = page.meta.get("description")
+        assert title and title not in titles, (name, "missing or duplicate title")
+        assert description and description not in descriptions, (name, "missing or duplicate description")
+        titles.add(title)
+        descriptions.add(description)
+        url = public_url(name)
+        assert page.canonicals == [url], (name, "canonical")
+        assert page.meta.get("og:url") == url, (name, "og:url")
+        assert page.meta.get("og:title") == title, (name, "og:title")
+        assert page.meta.get("og:description") == description, (name, "og:description")
+        assert page.meta.get("og:image") in images, (name, "og:image")
+        assert len(page.graphs) == 1, (name, "expected one JSON-LD graph")
+        graph = {node["@type"]: node for node in json.loads(page.graphs[0])["@graph"]}
+        assert graph["WebPage"]["url"] == url, (name, "WebPage")
+        assert graph["BreadcrumbList"]["itemListElement"][-1]["item"] == url, (name, "BreadcrumbList")
+
+    namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    root = ElementTree.parse(site / SITEMAP).getroot()
+    assert root.tag == namespace + "urlset", SITEMAP
+    locations = [loc.text for loc in root.findall(f"{namespace}url/{namespace}loc")]
+    expected = GUIDES | {LANDING, "keytone/privacy/index.html", "keytone/support/index.html", "keytone/terms/index.html"}
+    assert sorted(locations) == sorted(map(public_url, expected)), (SITEMAP, "unexpected URLs")
+
+
+def check(site=SITE, *, allow_legacy=False):
     files = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
+    # A release of another app may retain the published pre-guide Keytone site.
+    legacy = allow_legacy and not (GUIDES & files) and SITEMAP not in files
+    pages = {name: Page(site / name, not legacy and (name == LANDING or name in GUIDES))
+             for name in files if name.endswith(".html")}
     assert ".nojekyll" in files
     assert "index.html" in pages
     for app in APPS:
@@ -59,11 +153,13 @@ def check(site=SITE):
                 assert path.startswith("assets/"), (name, "use a catalog asset", path)
             if target.fragment:
                 assert unquote(target.fragment) in pages[path].ids, (name, value, "missing anchor")
-            if tag == "a" and path in pages:
+            if tag == "a" and attr == "href" and path in pages:
                 links[name].add(path)
         if name != "index.html":
             assert "index.html" in links[name], (name, "no link back to catalog")
-    assert set(pages) - {"index.html"} <= links["index.html"], "missing catalog links"
+    assert set(pages) - GUIDES - {"index.html"} <= links["index.html"], "missing catalog links"
+    if not legacy:
+        check_keytone(site, pages, files, links)
 
     for path in site.rglob("*.css"):
         for ref in re.findall(r"""url\(\s*['"]?([^)'"]+)""", path.read_text(encoding="utf-8")):
@@ -71,10 +167,15 @@ def check(site=SITE):
             assert target.is_relative_to(site) and target.is_file(), (path, ref)
     for path in site.rglob("*.svg"):
         ElementTree.parse(path)
-    print(f"{len(pages)} pages, {sum(len(p.refs) for p in pages.values())} references OK")
+    references = sum(len(p.refs) + len(p.canonicals) for p in pages.values())
+    print(f"{len(pages)} pages, {references} references OK")
 
 
 if __name__ == "__main__":
     if not __debug__:
         sys.exit("Site checks require Python assertions.")
-    check(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else SITE)
+    parser = ArgumentParser()
+    parser.add_argument("site", type=Path, nargs="?", default=SITE)
+    parser.add_argument("--allow-legacy-keytone", action="store_true")
+    args = parser.parse_args()
+    check(args.site.resolve(), allow_legacy=args.allow_legacy_keytone)

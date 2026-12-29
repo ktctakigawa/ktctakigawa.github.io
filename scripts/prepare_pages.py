@@ -55,7 +55,7 @@ def compose(source, live, target):
     return write_tree(root)
 
 
-def verify(tree):
+def verify(tree, *, allow_legacy=False):
     root = entries(tree)
     if set(root) != {SITE, *ROOT_FILES}:
         raise SystemExit("公開ルートの構成が不正です。")
@@ -74,13 +74,17 @@ def verify(tree):
             path = Path(name.decode())
             if (mode != b"100644" or kind != b"blob" or path.is_absolute()
                     or ".." in path.parts or path.as_posix() != name.decode()
-                    or (path.name != ".nojekyll" and path.suffix not in {".html", ".css", ".js", ".svg", ".png"})):
+                    or (path.name != ".nojekyll" and path.as_posix() != "keytone/sitemap.xml"
+                        and path.suffix not in {".html", ".css", ".js", ".svg", ".png"})):
                 raise SystemExit(f"公開対象外のファイルです {path}")
             dest = Path(folder) / path
             dest.parent.mkdir(parents=True, exist_ok=True)
             with dest.open("xb") as output:
                 output.write(git("cat-file", "blob", oid.decode()))
-        subprocess.run([sys.executable, ROOT / "tests/check_site.py", folder], check=True)
+        command = [sys.executable, ROOT / "tests/check_site.py", folder]
+        if allow_legacy:
+            command.append("--allow-legacy-keytone")
+        subprocess.run(command, check=True)
 
 
 def main():
@@ -101,9 +105,9 @@ def main():
         ref = None
     live = git("rev-parse", "--verify", f"{ref}^{{tree}}").decode().strip() if ref else None
     if live and target != "all":
-        verify(live)
+        verify(live, allow_legacy=True)
     tree = compose(source, live, target)
-    verify(tree)
+    verify(tree, allow_legacy=target == "tekuteku")
     if target != "all":
         print(f"{target} のみが対象です。設定・広告・一覧・共通スタイル・他のアプリは公開版のままです。")
     if tree == live:

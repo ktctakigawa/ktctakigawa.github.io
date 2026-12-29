@@ -1,7 +1,9 @@
 """Exercise independent updates using local tree objects, without a release branch."""
 from pathlib import Path
+import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from prepare_pages import compose, entries, git, verify
@@ -87,6 +89,27 @@ class PreparePagesTest(unittest.TestCase):
         root[b"apps-website"] = folder(b"apps-website", tree(live_apps))
         with self.assertRaises(SystemExit):
             compose(self.source, tree(root), "tekuteku")
+
+    def test_only_keytone_sitemap_is_allowed(self):
+        for app, filename, allowed in (
+            (b"keytone", b"sitemap.xml", True),
+            (b"tekuteku", b"sitemap.xml", False),
+            (b"keytone", b"other.xml", False),
+        ):
+            published = apps(self.live)
+            published[app] = folder(app, tree({filename: blob(filename, b"<urlset/>")}))
+            root = entries(self.live)
+            root[b"apps-website"] = folder(b"apps-website", tree(published))
+            with self.subTest(app=app, filename=filename), patch("prepare_pages.subprocess", wraps=subprocess) as process:
+                # The fixture exercises file selection, not the contents of the synthetic site.
+                process.run.return_value = None
+                if allowed:
+                    verify(tree(root))
+                    process.run.assert_called_once()
+                else:
+                    with self.assertRaisesRegex(SystemExit, "公開対象外"):
+                        verify(tree(root))
+                    process.run.assert_not_called()
 
 
 if __name__ == "__main__":
