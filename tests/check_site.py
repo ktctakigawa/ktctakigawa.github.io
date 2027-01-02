@@ -17,7 +17,10 @@ GUIDES = {f"keytone/{slug}/index.html" for slug in (
     "harmony", "loop", "speed", "key-memo", "voice-analysis", "auto-key", "external", "phrase",
 )}
 SITEMAP = "keytone/sitemap.xml"
-STORE = "https://apps.apple.com/jp/app/keytone-route/id6849438029?uo=4"
+LEGACY_STORE = "https://apps.apple.com/jp/app/keytone-route/id6849438029?uo=4"
+STORE = LEGACY_STORE + "&pt=129601480&ct=kt-web&mt=8"
+TEKUTEKU_STORE = "https://apps.apple.com/jp/app/id6821873700?pt=129601480&ct=tt-web&mt=8"
+CAMPAIGN = "assets/campaign.js"
 
 
 def public_url(name):
@@ -95,7 +98,8 @@ def check_keytone(site, pages, files, links):
         if name in GUIDES:
             assert LANDING in links[name], (name, "missing Keytone link")
             assert links[name] & (GUIDES - {name}), (name, "missing related guide")
-        assert ("a", "href", STORE) in page.refs, (name, "missing Keytone download")
+        store = STORE if CAMPAIGN in files else LEGACY_STORE
+        assert ("a", "href", store) in page.refs, (name, "missing Keytone download")
         assert page.h1_count == 1, (name, "expected one h1")
         assert len(page.titles) == 1, (name, "expected one title")
         title = page.titles[0].strip()
@@ -135,6 +139,20 @@ def check(site=SITE, *, allow_legacy=False):
         for subpath in ("index.html", "support/index.html", "privacy/index.html", "assets/icon.png"):
             assert f"{app}/{subpath}" in files, (app, subpath)
     assert "keytone/terms/index.html" in pages
+
+    # A partial release can also check the pre-campaign live tree.
+    if not allow_legacy or CAMPAIGN in files:
+        assert CAMPAIGN in files, "missing campaign script"
+        for name, page in pages.items():
+            scripts = [urljoin(MOUNT + name, value) for tag, attr, value in page.refs
+                       if tag == "script" and attr == "src"]
+            assert scripts.count(MOUNT + CAMPAIGN) == 1, (name, "campaign script")
+            stores = [value for tag, attr, value in page.refs
+                      if tag == "a" and attr == "href" and urlsplit(value).hostname == "apps.apple.com"]
+            if name in {"index.html", "tekuteku/index.html"}:
+                assert stores, (name, "missing download")
+            expected = TEKUTEKU_STORE if name.startswith("tekuteku/") else STORE
+            assert all(value == expected for value in stores), (name, "unexpected campaign", stores)
 
     links = {name: set() for name in pages}
     for name, page in pages.items():
