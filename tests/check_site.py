@@ -21,6 +21,8 @@ LEGACY_STORE = "https://apps.apple.com/jp/app/keytone-route/id6849438029?uo=4"
 STORE = LEGACY_STORE + "&pt=129601480&ct=kt-web&mt=8"
 TEKUTEKU_STORE = "https://apps.apple.com/jp/app/id6821873700?pt=129601480&ct=tt-web&mt=8"
 CAMPAIGN = "assets/campaign.js"
+SHORTCUT = "kt/index.html"
+SHORTCUT_TARGET = "../keytone/?src=tiktok"
 
 
 def public_url(name):
@@ -34,6 +36,7 @@ class Page(HTMLParser):
         self.keytone = keytone
         self.ids = set()
         self.refs = []
+        self.tags = []
         self.in_head = False
         self.capture = None
         self.titles = []
@@ -46,6 +49,7 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        self.tags.append((tag, attrs.copy()))
         if "id" in attrs:
             assert attrs["id"] not in self.ids, (self.path, "duplicate id", attrs["id"])
             self.ids.add(attrs["id"])
@@ -127,6 +131,25 @@ def check_keytone(site, pages, files, links):
     assert sorted(locations) == sorted(map(public_url, expected)), (SITEMAP, "unexpected URLs")
 
 
+def check_shortcut(page):
+    # Only this static entry page is exempt from the normal catalog and campaign checks.
+    assert page.refs == [("a", "href", SHORTCUT_TARGET)], (SHORTCUT, "fallback")
+    allowed = {
+        "html": {"lang"}, "head": set(), "body": set(), "title": set(), "p": set(),
+        "meta": {"charset", "name", "content", "http-equiv"}, "a": {"href"},
+    }
+    for tag, attrs in page.tags:
+        assert tag in allowed and attrs.keys() <= allowed[tag], (SHORTCUT, "unexpected markup", tag)
+    meta = [attrs for tag, attrs in page.tags if tag == "meta"]
+    assert meta == [
+        {"charset": "utf-8"},
+        {"name": "viewport", "content": "width=device-width,initial-scale=1"},
+        {"name": "robots", "content": "noindex"},
+        {"name": "referrer", "content": "no-referrer"},
+        {"http-equiv": "refresh", "content": f"0; url={SHORTCUT_TARGET}"},
+    ], (SHORTCUT, "redirect metadata")
+
+
 def check(site=SITE, *, allow_legacy=False):
     files = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
     # A release of another app may retain the published pre-guide Keytone site.
@@ -139,11 +162,17 @@ def check(site=SITE, *, allow_legacy=False):
         for subpath in ("index.html", "support/index.html", "privacy/index.html", "assets/icon.png"):
             assert f"{app}/{subpath}" in files, (app, subpath)
     assert "keytone/terms/index.html" in pages
+    if SHORTCUT in pages:
+        check_shortcut(pages[SHORTCUT])
+    else:
+        assert allow_legacy, "missing TikTok shortcut"
 
     # A partial release can also check the pre-campaign live tree.
     if not allow_legacy or CAMPAIGN in files:
         assert CAMPAIGN in files, "missing campaign script"
         for name, page in pages.items():
+            if name == SHORTCUT:
+                continue  # Fixed destination and no script have already been checked.
             scripts = [urljoin(MOUNT + name, value) for tag, attr, value in page.refs
                        if tag == "script" and attr == "src"]
             assert scripts.count(MOUNT + CAMPAIGN) == 1, (name, "campaign script")
@@ -173,9 +202,9 @@ def check(site=SITE, *, allow_legacy=False):
                 assert unquote(target.fragment) in pages[path].ids, (name, value, "missing anchor")
             if tag == "a" and attr == "href" and path in pages:
                 links[name].add(path)
-        if name != "index.html":
+        if name not in {"index.html", SHORTCUT}:
             assert "index.html" in links[name], (name, "no link back to catalog")
-    assert set(pages) - GUIDES - {"index.html"} <= links["index.html"], "missing catalog links"
+    assert set(pages) - GUIDES - {"index.html", SHORTCUT} <= links["index.html"], "missing catalog links"
     if not legacy:
         check_keytone(site, pages, files, links)
 
